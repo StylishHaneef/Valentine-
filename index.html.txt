@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 → Valentine</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#ffdde1,#ee9ca7);
+  transition:background 0.8s ease;
+  overflow:hidden;
+}
+
+.container{
+  width:90%;
+  max-width:420px;
+  background:rgba(255,255,255,0.88);
+  border-radius:22px;
+  padding:30px 25px;
+  text-align:center;
+  box-shadow:0 25px 50px rgba(0,0,0,.18);
+}
+
+h1{margin-bottom:8px}
+p{font-size:.95rem}
+
+.name{
+  color:#ff5f8f;
+  font-weight:600;
+}
+
+.btn{
+  padding:12px 30px;
+  border:none;
+  border-radius:30px;
+  font-size:1rem;
+  cursor:pointer;
+  margin:8px;
+  transition:.3s ease;
+  animation:pulse 2.5s infinite;
+}
+
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+
+.btn-primary{
+  background:#ff5f8f;
+  color:#fff;
+  box-shadow:0 10px 22px rgba(255,95,143,.45);
+}
+
+.btn-secondary{
+  background:#e0e0e0;
+}
+
+.hidden{
+  opacity:0;
+  pointer-events:none;
+}
+
+.valentine{display:none}
+.valentine.active{display:block;animation:fade .8s ease}
+
+@keyframes fade{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+
+.agreement{
+  display:none;
+  text-align:left;
+  margin-top:18px;
+  font-size:.9rem;
+}
+.agreement.active{display:block}
+
+.no-btn{position:relative}
+
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<audio id="yesSound">
+  <source src="https://assets.mixkit.co/sfx/preview/mixkit-game-success-alert-2039.mp3">
+</audio>
+
+<div class="container">
+
+  <!-- 404 SCREEN -->
+  <div id="errorScreen">
+    <h1>404</h1>
+    <p>Oops! Page not found 💫</p>
+    <button class="btn btn-primary" id="refreshBtn">Refresh</button>
+  </div>
+
+  <!-- VALENTINE SCREEN -->
+  <div class="valentine" id="valentineScreen">
+    <h1>
+      <span class="name">Nuzhath</span>,  
+      will you be my Valentine? 💖
+    </h1>
+
+    <div>
+      <button class="btn btn-primary" id="yesBtn">YES</button>
+      <button class="btn btn-secondary no-btn" id="noBtn">
+        NO <span id="heart">💔</span>
+      </button>
+    </div>
+
+    <div class="agreement" id="agreement">
+      <p>
+        <strong>By clicking YES, <span class="name">Nuzhath</span> agrees to:</strong>
+      </p>
+      <ul>
+        <li>Unlimited cuddles</li>
+        <li>Lifetime supply of bad puns</li>
+        <li>Mutual pizza stealing rights</li>
+      </ul>
+      <p>
+        <strong>
+          <span class="name">Nuzhath</span>,  
+          will you be mine forever 💖
+        </strong>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const refreshBtn=document.getElementById('refreshBtn');
+const errorScreen=document.getElementById('errorScreen');
+const valentine=document.getElementById('valentineScreen');
+const yesBtn=document.getElementById('yesBtn');
+const noBtn=document.getElementById('noBtn');
+const agreement=document.getElementById('agreement');
+const heart=document.getElementById('heart');
+const yesSound=document.getElementById('yesSound');
+
+let noClicks=0;
+let speed=1;
+
+refreshBtn.onclick=()=>{
+  errorScreen.classList.add('hidden');
+  setTimeout(()=>{
+    errorScreen.style.display='none';
+    valentine.classList.add('active');
+  },400);
+};
+
+yesBtn.onclick=()=>{
+  yesSound.play();
+  agreement.classList.add('active');
+
+  setTimeout(()=>{
+    yesBtn.classList.add('hidden');
+    noBtn.classList.add('hidden');
+  },1000);
+
+  startConfetti();
+};
+
+noBtn.onclick=()=>{
+  noClicks++;
+  speed+=0.3;
+
+  const x=Math.random()*(window.innerWidth-140);
+  const y=Math.random()*(window.innerHeight-140);
+
+  noBtn.style.position='fixed';
+  noBtn.style.left=x+'px';
+  noBtn.style.top=y+'px';
+  noBtn.style.transition=`${0.2/speed}s`;
+
+  document.body.style.background=
+    `linear-gradient(135deg,
+    hsl(${Math.random()*360},70%,80%),
+    hsl(${Math.random()*360},70%,70%))`;
+
+  if(noClicks>=2) heart.textContent='😭';
+  if(noClicks>=7) yesBtn.click();
+};
+
+/* HEART CONFETTI */
+const canvas=document.getElementById('confetti');
+const ctx=canvas.getContext('2d');
+let hearts=[];
+let active=false;
+
+function resize(){
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+}
+resize(); addEventListener('resize',resize);
+
+function startConfetti(){
+  active=true;
+  hearts=[...Array(120)].map(()=>({
+    x:Math.random()*canvas.width,
+    y:-20,
+    s:Math.random()*0.6+0.4,
+    dy:Math.random()*2+1,
+    dx:Math.random()*2-1,
+    c:`hsl(${Math.random()*360},80%,60%)`
+  }));
+  animate();
+  setTimeout(()=>{
+    active=false;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  },5000);
+}
+
+function drawHeart(x,y,s,color){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(s,s);
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.bezierCurveTo(-10,-10,-25,10,0,25);
+  ctx.bezierCurveTo(25,10,10,-10,0,0);
+  ctx.fillStyle=color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function animate(){
+  if(!active)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  hearts.forEach(h=>{
+    h.y+=h.dy;
+    h.x+=h.dx;
+    drawHeart(h.x,h.y,h.s,h.c);
+  });
+  requestAnimationFrame(animate);
+}
+</script>
+
+</body>
+</html>
